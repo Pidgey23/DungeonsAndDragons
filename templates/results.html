@@ -1,0 +1,58 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <title>Dungeons & Diagrams - Résultats</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+    <div class="container">
+        <h1 class="title">Dungeons & Diagrams</h1>
+        <a href="{{ url_for('logout') }}" class="deco-link" aria-label="Se déconnecter du tableau de bord">Se déconnecter</a>
+        <a href="{{ url_for('dashboard') }}" class="rules-link" aria-label="Retour au tableau de bord">Tableau de bord</a>
+        <div class="dashboard">
+            {% with messages = get_flashed_messages(with_categories=true) %}
+                {% if messages %}
+                    {% for category, message in messages %}
+                        <div class="alert alert-{{ category }}" role="alert">{{ message }}</div>
+                    {% endfor %}
+                {% endif %}
+            {% endwith %}
+            <h2>Résultats pour {{ level_name }}</h2>
+            {% if user_time != "Niveau non complété" %}
+                <p>Félicitations ! Vous avez terminé le niveau en {{ user_time }} secondes.</p>
+            {% else %}
+                <p>Vous n'avez pas encore terminé ce niveau.</p>
+            {% endif %}
+            <h3>Meilleurs scores pour ce niveau</h3>
+            <table>
+                <tr>
+                    <th>Joueur</th>
+                    <th>Temps (secondes)</th>
+                </tr>
+                {% for score in level_scores %}
+                    <tr>
+                        <td>{{ score[0] }}</td>
+                        <td>{{ score[1] }}</td>
+                    </tr>
+                {% endfor %}
+            </table>
+            <h3>Classement global</h3>
+            <table>
+                <tr>
+                    <th>Joueur</th>
+                    <th>Niveaux Résolus</th>
+                    <th>Temps Moyen (secondes)</th>
+                </tr>
+                {% for score in global_scores %}
+                    <tr>
+                        <td>{{ score[0] }}</td>
+                        <td>{{ score[1] }}</td>
+                        <td>{{ score[2] }}</td>
+                    </tr>
+                {% endfor %}
+            </table>
+        </div>
+    </div>
+</body>
+</html>

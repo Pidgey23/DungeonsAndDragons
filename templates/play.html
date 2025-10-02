@@ -1,0 +1,189 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <title>Dungeons & Diagrams - {{ level_name }}</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+    <div class="container">
+        <h1 class="title">Dungeons & Diagrams</h1>
+        <a href="{{ url_for('logout') }}" class="deco-link" aria-label="Se déconnecter du tableau de bord">Se déconnecter</a>
+        <a href="{{ url_for('dashboard') }}" class="rules-link" aria-label="Retour au tableau de bord">Tableau de bord</a>
+        <div class="dashboard">
+            {% with messages = get_flashed_messages(with_categories=true) %}
+                {% if messages %}
+                    {% for category, message in messages %}
+                        <div class="alert alert-{{ category }}" role="alert">{{ message }}</div>
+                    {% endfor %}
+                {% endif %}
+            {% endwith %}
+            <h2>{{ level_name }}</h2>
+            <p>Temps écoulé : <span id="timer">0</span> secondes</p>
+            <table id="game-table">
+                <tr>
+                    <td></td>
+                    {% for hint in col_hints %}
+                        <td class="hint" id="col-hint-{{ loop.index0 }}">{{ hint }}</td>
+                    {% endfor %}
+                </tr>
+                {% for i in range(8) %}
+                    <tr>
+                        <td class="hint" id="row-hint-{{ i }}">{{ row_hints[i] }}</td>
+                        {% for j in range(8) %}
+                            <td>
+                                <div class="cell" data-row="{{ i }}" data-col="{{ j }}"></div>
+                            </td>
+                        {% endfor %}
+                    </tr>
+                {% endfor %}
+            </table>
+            <button id="send-button" style="display: none;">Envoyer la solution</button>
+        </div>
+    </div>
+
+    <script>
+        const levelId = {{ level_id }};
+        const startTime = {{ start_time }};
+        const initialGrid = "{{ lvl }}".match(/.{1,8}/g).map(row => row.split('').map(Number));
+        let grid = Array(8).fill().map(() => Array(8).fill(null));
+        const rowHints = "{{ row_hints }}".split('').map(Number);
+        const colHints = "{{ col_hints }}".split('').map(Number);
+
+        let timerInterval;
+        function startTimer() {
+            timerInterval = setInterval(() => {
+                const elapsed = Math.round((Date.now() / 1000) - startTime);
+                document.getElementById('timer').textContent = elapsed;
+            }, 1000);
+        }
+
+        document.querySelectorAll('.cell').forEach(cell => {
+            const i = parseInt(cell.dataset.row);
+            const j = parseInt(cell.dataset.col);
+            const value = initialGrid[i][j];
+
+            const img = document.createElement('img');
+            if (value === 2) {
+                const monsterNumber = Math.floor(Math.random() * 5) + 1;
+                img.src = '{{ url_for("static", filename="img/Monster") }}' + monsterNumber + '.png';
+            } else if (value === 3) {
+                img.src = '{{ url_for("static", filename="img/Treasure.png") }}';
+                grid[i][j] = 'treasure';
+            } else {
+                img.src = '{{ url_for("static", filename="img/Empty.png") }}';
+                grid[i][j] = null;
+            }
+
+            cell.appendChild(img);
+            cell.addEventListener('click', handleLeftClick);
+            cell.addEventListener('contextmenu', handleRightClick);
+        });
+
+        function handleLeftClick(e) {
+            const cell = e.target.tagName === 'IMG' ? e.target.parentElement : e.target;
+            const row = parseInt(cell.dataset.row);
+            const col = parseInt(cell.dataset.col);
+            if (initialGrid[row][col] === 2 || initialGrid[row][col] === 3) return;
+
+            if (grid[row][col] === 'wall') {
+                cell.innerHTML = '';
+                const img = document.createElement('img');
+                img.src = '{{ url_for("static", filename="img/Empty.png") }}';
+                img.style.width = '100%';
+                img.style.height = '100%';
+                cell.appendChild(img);
+                grid[row][col] = null;
+            } else {
+                cell.innerHTML = '';
+                const img = document.createElement('img');
+                img.src = '{{ url_for("static", filename="img/Wall.png") }}';
+                img.style.width = '100%';
+                img.style.height = '100%';
+                cell.appendChild(img);
+                grid[row][col] = 'wall';
+            }
+            checkHints();
+        }
+
+        function handleRightClick(e) {
+            e.preventDefault();
+            const cell = e.target.tagName === 'IMG' ? e.target.parentElement : e.target;
+            const row = parseInt(cell.dataset.row);
+            const col = parseInt(cell.dataset.col);
+            if (initialGrid[row][col] === 2 || initialGrid[row][col] === 3) return;
+
+            if (grid[row][col] === 'flag') {
+                cell.innerHTML = '';
+                const img = document.createElement('img');
+                img.src = '{{ url_for("static", filename="img/Empty.png") }}';
+                img.style.width = '100%';
+                img.style.height = '100%';
+                cell.appendChild(img);
+                grid[row][col] = null;
+            } else {
+                cell.innerHTML = '';
+                const flagImg = document.createElement('img');
+                flagImg.src = '{{ url_for("static", filename="img/Flag.png") }}';
+                flagImg.style.width = '100%';
+                flagImg.style.height = '100%';
+                cell.appendChild(flagImg);
+                grid[row][col] = 'flag';
+            }
+            checkHints();
+        }
+
+        function checkHints() {
+            let allVerified = true;
+            for (let i = 0; i < 8; i++) {
+                const wallCount = grid[i].filter(cell => cell === 'wall').length;
+                const hintElement = document.getElementById('row-hint-' + i);
+                if (wallCount === rowHints[i]) hintElement.style.color = '#6aa84f';
+                else {
+                    hintElement.style.color = '#c2b280';
+                    allVerified = false;
+                }
+            }
+            for (let j = 0; j < 8; j++) {
+                const wallCount = grid.map(row => row[j]).filter(cell => cell === 'wall').length;
+                const hintElement = document.getElementById('col-hint-' + j);
+                if (wallCount === colHints[j]) hintElement.style.color = '#6aa84f';
+                else {
+                    hintElement.style.color = '#c2b280';
+                    allVerified = false;
+                }
+            }
+            document.getElementById('send-button').style.display = allVerified ? 'block' : 'none';
+        }
+
+        document.getElementById('send-button').addEventListener('click', () => {
+            clearInterval(timerInterval);
+            const timeTaken = Math.round((Date.now() / 1000) - startTime);
+            const submittedGrid = grid.map((row, i) =>
+                row.map((cell, j) => {
+                    if (initialGrid[i][j] === 2 || initialGrid[i][j] === 3) {
+                        return initialGrid[i][j];
+                    }
+                    return cell === 'wall' ? 1 : 0;
+                })
+            );
+            fetch(`/submit/${levelId}`, {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ grid: submittedGrid, time_taken: timeTaken })
+            })
+            .then(response => response.json())
+            .then(data => {
+                if (data.success) {
+                    window.location.href = data.redirect;
+                } else {
+                    window.location.href = `/play/${levelId}?error=${encodeURIComponent(data.message)}`;
+                }
+            });
+        });
+
+        checkHints();
+        startTimer();
+    </script>
+</body>
+</html>

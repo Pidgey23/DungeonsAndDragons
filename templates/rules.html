@@ -1,0 +1,35 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <title>Dungeons & Diagrams - Règles du jeu</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+    <div class="container">
+        <h1 class="title">Dungeons & Diagrams</h1>
+        <a href="{{ url_for('logout') }}" class="deco-link" aria-label="Se déconnecter du tableau de bord">Se déconnecter</a>
+        <div class="dashboard">
+            <h2>Règles du jeu</h2>
+            <p>Bienvenue, aventurier, dans <em>Dungeons & Diagrams</em>, un défi de logique où vos talents de scribe et de stratège dévoileront des secrets cachés dans des grilles enchantées!</p>
+
+            <h3>1. Le parchemin des grilles</h3>
+            <p>Chaque niveau présente une grille, tel un manuscrit ancien, ornée d’indices numériques sur ses lignes et colonnes. Ces chiffres révèlent combien de cases doivent être marquées d'un mur dans chaque rangée ou colonne, et dans quel ordre. </p>
+
+            <h3>2. L’art de marquer</h3>
+            <p>Votre tâche est de noircir les cases correctes pour révéler un motif sacré. Cliquez sur une case pour la marquer d'un mur (clic gauche), ou placez des runes pour indiquer les cases vides(clic droit). Une grille complétée sans erreur dévoile le motif et vous rapproche de la victoire.</p>
+
+            <h3>3. Les quêtes et le temps</h3>
+            <p>Chaque grille est une quête. Votre objectif est de la résoudre le plus rapidement possible, car le temps est compté. Les meilleurs scribes sont ceux qui terminent les niveaux avec précision et vitesse, gravant leur nom dans les annales du royaume.</p>
+
+            <h3>4. Conseils des anciens</h3>
+            <p><strong>Commencez par les indices clairs :</strong> Cherchez les lignes ou colonnes avec des chiffres élevés (ex. "7" dans une grille 8x8), car elles sont souvent entièrement remplies.</p>
+            <p><strong>Marquez les vides :</strong> Identifier les cases qui ne peuvent pas être remplies vous aide à réduire les possibilités.</p>
+            <p><strong>Patience, scribe :</strong> Une erreur peut obscurcir le motif. Vérifiez vos marques avant de valider la grille.</p>
+            <p><strong>Pratiquez :</strong> Les diagrammes complexes demandent de l’entraînement, mais chaque grille résolue aiguise votre esprit.</p>
+
+            <p>Prêt à tracer votre destinée ? <a href="{{ url_for('dashboard') }}">Retournez au tableau de bord</a> pour choisir votre prochaine quête!</p>
+        </div>
+    </div>
+</body>
+</html>

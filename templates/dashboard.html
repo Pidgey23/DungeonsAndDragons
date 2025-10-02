@@ -1,0 +1,38 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <title>Dungeons & Diagrams - Tableau de bord</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+    <div class="container">
+        <h1 class="title">Dungeons & Diagrams</h1>
+        <a href="{{ url_for('logout') }}" class="deco-link" aria-label="Se déconnecter du tableau de bord">Se déconnecter</a>
+        <a href="{{ url_for('rules') }}" class="rules-link" aria-label="Voir les règles du jeu">Règles</a>
+        <a href="{{ url_for('tempResult') }}" class="result-link" aria-label="Voir les résultat">Résultat</a>
+        <div class="dashboard">
+            {% with messages = get_flashed_messages(with_categories=true) %}
+                {% if messages %}
+                    {% for category, message in messages %}
+                        <div class="alert alert-{{ category }}" role="alert">{{ message }}</div>
+                    {% endfor %}
+                {% endif %}
+            {% endwith %}
+            <h2>Bienvenue, {{ username }} !</h2>
+            <h3>Choisissez un niveau :</h3>
+            <div class="card-container">
+                {% for row in range(0, levels|length, 4) %}
+                    <div class="card-row">
+                        {% for level in levels[row:row + 4] %}
+                            <a href="{{ url_for('play', level_id=level[0]) }}" class="card">
+                                <span>{{ level[1] }}</span>
+                            </a>
+                        {% endfor %}
+                    </div>
+                {% endfor %}
+            </div>
+        </div>
+    </div>
+</body>
+</html>

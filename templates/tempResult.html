@@ -1,0 +1,40 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <title>Dungeons & Diagrams - Résultats des niveaux terminés</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+    <div class="container">
+        <h1 class="title">Dungeons & Diagrams</h1>
+        <a href="{{ url_for('logout') }}" class="deco-link" aria-label="Se déconnecter du tableau de bord">Se déconnecter</a>
+        <a href="{{ url_for('dashboard') }}" class="rules-link" aria-label="Retour au tableau de bord">Tableau de bord</a>
+        <div class="dashboard">
+            {% with messages = get_flashed_messages(with_categories=true) %}
+                {% if messages %}
+                    {% for category, message in messages %}
+                        <div class="alert alert-{{ category }}" role="alert">{{ message }}</div>
+                    {% endfor %}
+                {% endif %}
+            {% endwith %}
+            <h2>Bienvenue, {{ username }} !</h2>
+            <h3>Vos niveaux terminés :</h3>
+            {% if levels %}
+                <div class="card-container">
+                    {% for row in range(0, levels|length, 4) %}
+                        <div class="card-row">
+                            {% for level in levels[row:row + 4] %}
+                                <a href="{{ url_for('results', level=level[0]) }}" class="card">
+                                    <span>{{ level[1] }}</span>
+                                </a>
+                            {% endfor %}
+                        </div>
+                    {% endfor %}
+                </div>
+            {% else %}
+            {% endif %}
+        </div>
+    </div>
+</body>
+</html>
